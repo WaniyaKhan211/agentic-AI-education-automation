@@ -4,7 +4,7 @@ import os
 from dataclasses import dataclass
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
 
 
 @dataclass(frozen=True)
@@ -18,8 +18,8 @@ class AppConfig:
 
     # LLM settings
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
-    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    embedding_model: str = os.getenv("EMBEDDING_MODEL", "models/text-embedding-004")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    embedding_model: str = os.getenv("EMBEDDING_MODEL", "gemini-embedding-001")
 
     # Tool settings
     tavily_api_key: str = os.getenv("TAVILY_API_KEY", "")
