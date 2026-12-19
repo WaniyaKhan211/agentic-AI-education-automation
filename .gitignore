@@ -1,0 +1,30 @@
+# Environment & Secrets (NEVER commit API keys)
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Logs & MLflow
+logs/
+*.log
+mlruns/
+
+# Node / React Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+.DS_Store
+Thumbs.db

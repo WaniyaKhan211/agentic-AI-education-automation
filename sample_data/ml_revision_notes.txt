@@ -1,0 +1,16 @@
+Machine Learning Revision Notes (Sample)
+
+1. Supervised Learning
+- Linear Regression: Predicts continuous values by fitting a linear relationship between input features and target. Evaluated using MAE, MSE, and R^2 score.
+- Logistic Regression: Binary classification algorithm using the sigmoid function to output probabilities between 0 and 1.
+- Decision Trees & Random Forests: Tree-based models that split data based on Gini impurity or Entropy. Random Forest reduces overfitting via bagging (ensemble of trees).
+
+2. Model Evaluation Metrics
+- Accuracy: (TP + TN) / Total. Best when classes are balanced.
+- Precision: TP / (TP + FP). Important when false positives are costly.
+- Recall: TP / (TP + FN). Important when false negatives are costly.
+- F1-Score: Harmonic mean of Precision and Recall.
+
+3. Overfitting and Regularization
+- Overfitting occurs when a model memorizes training noise and performs poorly on unseen test data.
+- Mitigation: Cross-validation, L1 (Lasso) and L2 (Ridge) regularization, pruning, dropout, and early stopping.
