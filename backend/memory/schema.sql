@@ -81,3 +81,9 @@ create table if not exists user_progress (
     notes text default '',
     updated_at timestamptz default now()
 );
+
+-- Disable RLS for backend-managed tables (or use service_role key in .env)
+alter table notes_chunks disable row level security;
+alter table study_plans disable row level security;
+alter table quiz_history disable row level security;
+alter table user_progress disable row level security;
