@@ -3,7 +3,7 @@ langgraph>=0.2.60
 langchain>=0.3.14
 langchain-core>=0.3.29
 langchain-google-genai>=2.0.8
-google-generativeai>=0.8.3
+google-genai>=1.0.0
 
 # Tools (Web Search, PDF Processing, Calendar Export)
 tavily-python>=0.5.0
