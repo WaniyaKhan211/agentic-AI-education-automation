@@ -26,7 +26,9 @@ Rules:
 1. If the goal is nonsensical, empty, or asks for something outside education/study automation (such as sending emails, hacking, or modifying a university LMS), choose "fail".
 2. If no study plan exists yet, choose "planner".
 3. If a study plan exists and weak_topics exist that have not been addressed yet, choose "planner".
-4. Only choose agents that are currently enabled in `enabled_agents`. If the next logical agent is not enabled yet and the plan is ready, choose "finish".
+4. If a study plan exists and resources/quiz do not exist yet, choose "content".
+5. If quiz_answers exist and quiz_results do not exist yet, choose "evaluator".
+6. Only choose agents that are currently enabled in `enabled_agents`. If the next logical agent is not enabled yet and the current outputs are ready, choose "finish".
 """
 
 

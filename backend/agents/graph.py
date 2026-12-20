@@ -1,12 +1,13 @@
 """LangGraph multi-agent workflow orchestrator."""
 
 from langgraph.graph import END, StateGraph
+from backend.agents.content_agent import content_node
 from backend.agents.planner_agent import planner_node
 from backend.agents.router_agent import router_node
 from backend.agents.state import AgentState
 from backend.config import config
 
-ENABLED_AGENTS = {"planner"}
+ENABLED_AGENTS = {"planner", "content"}
 
 
 def _router_wrapper(state: AgentState) -> dict:
@@ -26,6 +27,7 @@ def build_workflow():
 
     graph.add_node("router", _router_wrapper)
     graph.add_node("planner", planner_node)
+    graph.add_node("content", content_node)
 
     graph.set_entry_point("router")
     graph.add_conditional_edges(
@@ -33,10 +35,12 @@ def build_workflow():
         _route_next,
         {
             "planner": "planner",
+            "content": "content",
             END: END,
         },
     )
     graph.add_edge("planner", "router")
+    graph.add_edge("content", "router")
 
     return graph.compile()
 
