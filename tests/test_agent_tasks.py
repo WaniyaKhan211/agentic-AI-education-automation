@@ -149,3 +149,18 @@ def test_12_fastapi_endpoints_and_validation():
         )
         assert ics.status_code == 200
         assert "BEGIN:VCALENDAR" in ics.text
+
+
+def test_13_quiz_only_mode_skips_planner():
+    """Task 13 (Quiz Only Mode): Router skips Planner and goes directly to Content Agent."""
+    result = run_study_workflow(
+        goal="Create a 5-question quiz on Machine Learning",
+        task_mode="quiz_only",
+        num_questions=5,
+        uploaded_notes_topic="Machine Learning",
+    )
+    assert result["status"] == "completed"
+    assert not result.get("plan")
+    assert len(result["quiz"]) >= 5
+    assert any("content" in step.lower() for step in result["trace"])
+

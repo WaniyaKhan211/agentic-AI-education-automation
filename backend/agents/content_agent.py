@@ -33,8 +33,10 @@ def content_node(state: AgentState) -> dict:
     """LangGraph node for the Content Agent."""
     trace = list(state.get("trace", []))
     goal = state.get("goal", "")
+    task_mode = state.get("task_mode", "full")
+    num_questions = state.get("num_questions") or (10 if task_mode == "quiz_only" else 5)
     plan = state.get("plan") or {}
-    subject = state.get("subject") or plan.get("subject") or goal
+    subject = state.get("uploaded_notes_topic") or state.get("subject") or plan.get("subject") or goal
     days = plan.get("days", [])
 
     # Extract up to 3 core topics from the study plan
@@ -101,10 +103,11 @@ def content_node(state: AgentState) -> dict:
     user_prompt = (
         f"Subject: {subject}\n"
         f"Goal: {goal}\n"
+        f"Mode: {task_mode}\n"
         f"Key Topics: {', '.join(topics)}\n\n"
         f"Stored Notes Context:\n{notes_context}\n\n"
         f"Web Resources Context:\n{web_context}\n\n"
-        f"Generate a concise study_summary and 5 multiple-choice quiz questions."
+        f"Generate a concise study_summary and {num_questions} multiple-choice quiz questions."
     )
 
     try:

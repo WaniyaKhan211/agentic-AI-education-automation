@@ -24,11 +24,15 @@ Available agents:
 
 Rules:
 1. If the goal is nonsensical, empty, or asks for something outside education/study automation (such as sending emails, hacking, or modifying a university LMS), choose "fail".
-2. If no study plan exists yet, choose "planner".
-3. If a study plan exists and weak_topics exist that have not been addressed yet, choose "planner".
-4. If a study plan exists and resources/quiz do not exist yet, choose "content".
-5. If quiz_answers exist and quiz_results do not exist yet, choose "evaluator".
-6. Only choose agents that are currently enabled in `enabled_agents`. If the next logical agent is not enabled yet and the current outputs are ready, choose "finish".
+2. Check `task_mode`:
+   - If `task_mode` is "quiz_only" or "notes_summary": skip "planner" and choose "content" if resources/quiz do not exist yet. If quiz_answers exist and quiz_results do not exist yet, choose "evaluator". Otherwise choose "finish".
+   - If `task_mode` is "full":
+     a) If no study plan exists yet, choose "planner".
+     b) If a study plan exists and weak_topics exist that have not been addressed yet, choose "planner".
+     c) If a study plan exists and resources/quiz do not exist yet, choose "content".
+     d) If quiz_answers exist and quiz_results do not exist yet, choose "evaluator".
+     e) Otherwise choose "finish".
+3. Only choose agents that are currently enabled in `enabled_agents`. If the next logical agent is not enabled yet and the current outputs are ready, choose "finish".
 """
 
 
@@ -80,14 +84,16 @@ def router_node(state: AgentState, enabled_agents: set[str] | None = None) -> di
         }
 
     # If plan is already generated and no further enabled agents need to run, finish cleanly
+    task_mode = state.get("task_mode", "full")
     has_plan = bool(state.get("plan"))
     weak_topics = state.get("weak_topics") or []
     has_quiz_answers = bool(state.get("quiz_answers"))
     has_quiz_results = bool(state.get("quiz_results"))
-    has_resources = bool(state.get("resources") or state.get("quiz"))
+    has_resources = bool(state.get("resources") or state.get("quiz") or state.get("study_summary"))
 
     state_summary = (
         f"Goal: {goal}\n"
+        f"Task mode: {task_mode}\n"
         f"Enabled agents: {sorted(enabled)}\n"
         f"Has plan: {has_plan}\n"
         f"Has resources/quiz: {has_resources}\n"

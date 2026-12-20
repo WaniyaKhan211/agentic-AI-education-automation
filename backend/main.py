@@ -55,17 +55,22 @@ class RunGoalRequest(BaseModel):
     goal: str = Field(..., min_length=3, max_length=500)
     days: int = Field(default=5, ge=1, le=60)
     daily_hours: float = Field(default=2.0, ge=0.5, le=16.0)
+    task_mode: str = Field(default="full")
+    task_mode: str = Field(default="full")
+    num_questions: int = Field(default=5, ge=3, le=15)
+    uploaded_notes_topic: str = Field(default="")
 
 
 class SubmitQuizRequest(BaseModel):
     goal: str = Field(..., min_length=3)
     plan_id: int | None = None
-    plan: dict[str, Any]
+    plan: dict[str, Any] = Field(default_factory=dict)
     resources: list[dict[str, Any]] = Field(default_factory=list)
     quiz: list[dict[str, Any]] = Field(..., min_length=1)
     quiz_answers: dict[str, str]
     days: int = Field(default=5, ge=1, le=60)
     daily_hours: float = Field(default=2.0, ge=0.5, le=16.0)
+    task_mode: str = Field(default="full")
 
 
 class ApproveScheduleRequest(BaseModel):
@@ -99,6 +104,9 @@ def run_goal(payload: RunGoalRequest) -> dict[str, Any]:
             goal=payload.goal,
             days=payload.days,
             daily_hours=payload.daily_hours,
+            task_mode=payload.task_mode,
+            num_questions=payload.num_questions,
+            uploaded_notes_topic=payload.uploaded_notes_topic,
         )
         for step in result.get("trace", []):
             logger.info("Agent trace | %s", step)
@@ -188,6 +196,7 @@ def submit_quiz(payload: SubmitQuizRequest) -> dict[str, Any]:
             quiz_answers=payload.quiz_answers,
             days=payload.days,
             daily_hours=payload.daily_hours,
+            task_mode=payload.task_mode,
         )
         for step in result.get("trace", []):
             logger.info("Agent trace | %s", step)

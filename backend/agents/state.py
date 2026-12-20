@@ -56,6 +56,8 @@ class AgentState(TypedDict, total=False):
 
     # User input & constraints
     goal: str
+    task_mode: Literal["full", "quiz_only", "notes_summary"]
+    num_questions: int
     subject: str
     days: int
     daily_hours: float

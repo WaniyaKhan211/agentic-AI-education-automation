@@ -54,11 +54,17 @@ def run_study_workflow(
     goal: str,
     days: int = 5,
     daily_hours: float = 2.0,
+    task_mode: str = "full",
+    num_questions: int = 5,
+    uploaded_notes_topic: str = "",
 ) -> AgentState:
     """Execute the multi-agent workflow for a user study goal."""
     app = build_workflow()
     initial_state: AgentState = {
         "goal": goal,
+        "task_mode": task_mode,
+        "num_questions": num_questions,
+        "uploaded_notes_topic": uploaded_notes_topic,
         "days": days,
         "daily_hours": daily_hours,
         "step_count": 0,
@@ -79,11 +85,13 @@ def run_quiz_evaluation_workflow(
     quiz_answers: dict[str, Any],
     days: int = 5,
     daily_hours: float = 2.0,
+    task_mode: str = "full",
 ) -> AgentState:
     """Evaluate quiz answers and trigger adaptive re-planning if weak topics are found."""
     app = build_workflow()
     initial_state: AgentState = {
         "goal": goal,
+        "task_mode": task_mode if plan else "quiz_only",
         "subject": plan.get("subject", goal),
         "days": days,
         "daily_hours": daily_hours,
