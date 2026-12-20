@@ -10,11 +10,23 @@
 ## Overview
 
 A multi-agent educational assistant built with **LangGraph**, **Google Gemini**, **Tavily Search**, **Supabase (PostgreSQL + pgvector)**, **FastAPI**, and **React**.  
-Given a natural-language study goal (e.g., *"Prepare me for my Machine Learning exam in 5 days"*), a **Router (Supervisor) Agent** coordinates three specialized agents:
+Given a natural-language study goal (e.g., *"Prepare a 5-day revision plan for a Machine Learning exam"*), a **Router (Supervisor) Agent** coordinates three specialized agents over a shared `AgentState`:
 
-1. **Planning & Scheduling Agent** — Generates day-by-day study plans, exports `.ics` calendar sessions (with user approval), and updates plans when weak topics are found.
-2. **Content Agent** — Searches web resources (Tavily), reads uploaded PDF/text notes, stores/retrieves chunks via Supabase vector search, and generates summaries & practice quizzes.
-3. **Evaluator Agent** — Scores quiz submissions, identifies weak topics from quiz history, and requests re-planning from the Planning Agent.
+1. **Planning & Scheduling Agent** (`backend/agents/planner_agent.py`) — Generates day-by-day study plans, prepares `.ics` calendar exports (requiring explicit user approval), and re-plans when weak topics are found.
+2. **Content Agent** (`backend/agents/content_agent.py`) — Retrieves uploaded notes from Supabase vector search, searches external resources via Tavily (with fallback), stores new chunks in Supabase, and generates a study summary + 5-question practice quiz.
+3. **Evaluator Agent** (`backend/agents/evaluator_agent.py`) — Deterministically scores quiz submissions, saves quiz history & progress to Supabase, and signals weak topics back to the Router for adaptive re-planning.
+
+---
+
+## Integrated Tools & Justifications (Task C2)
+
+| Tool | File | Purpose & Why Required |
+| --- | --- | --- |
+| **Tavily Web Search** | `backend/tools/web_search_tool.py` | Fetches up-to-date external study articles/tutorials with a structured fallback when search fails or returns empty. |
+| **PDF / Text Loader** | `backend/tools/document_loader.py` | Extracts, cleans, and chunks uploaded `.pdf`, `.txt`, and `.md` lecture notes while preserving metadata. |
+| **Supabase pgvector** | `backend/memory/supabase_client.py` | Stores 768-dim Gemini embeddings, study plans, quiz history, and user progress for persistent memory and retrieval. |
+| **Calendar Export (.ics)** | `backend/tools/calendar_tool.py` | Converts study sessions into standard `.ics` calendar files after explicit user approval. |
+| **Quiz Scoring Tool** | `backend/tools/scoring_tool.py` | Deterministically grades quiz answers and extracts weak topics without LLM arithmetic hallucination. |
 
 ---
 
@@ -23,15 +35,17 @@ Given a natural-language study goal (e.g., *"Prepare me for my Machine Learning 
 ```text
 agentic-AI-education-automation/
 ├── backend/
-│   ├── agents/          # Router, Planning, Content, and Evaluator agents
-│   ├── memory/          # Supabase PostgreSQL + pgvector client
-│   ├── tools/           # Tavily search, PDF/text loader, calendar & scoring tools
+│   ├── agents/          # state.py, router_agent.py, planner_agent.py, content_agent.py, evaluator_agent.py, graph.py
+│   ├── memory/          # schema.sql, supabase_client.py
+│   ├── tools/           # document_loader.py, web_search_tool.py, calendar_tool.py, scoring_tool.py
 │   ├── config.py        # Centralized config & version metadata
+│   ├── logging_config.py# Console + file logging (logs/app.log)
+│   ├── main.py          # FastAPI backend endpoints
 │   └── requirements.txt # Python dependencies
-├── frontend/            # React web interface (to be initialized)
+├── frontend/            # React + Vite web application
 ├── sample_data/         # Sample notes & document preparation instructions
-├── tests/               # Agent & workflow test suite (10+ test tasks)
-├── docs/                # Pipeline diagram, screenshots, and reports
+├── tests/               # 12-task pytest suite (test_agent_tasks.py)
+├── docs/                # Pipeline diagram, testing report, screenshots
 ├── .env.example         # Environment variable template
 └── .gitignore           # Excludes .env, virtualenvs, logs, and node_modules
 ```
@@ -41,38 +55,44 @@ agentic-AI-education-automation/
 ## Setup & Reproduction Instructions
 
 ### Prerequisites
-- Python `>= 3.11` (tested on Python `3.14.4`)
+- Python `>= 3.11` (tested on `Python 3.14.4`)
 - Node.js `>= 18` (tested on `v24.16.0`)
-- API keys / credentials for:
-  - Google Gemini API (`GEMINI_API_KEY`)
-  - Tavily Search API (`TAVILY_API_KEY`)
-  - Supabase project (`SUPABASE_URL`, `SUPABASE_KEY`)
+- Accounts / API keys: Google Gemini (`GEMINI_API_KEY`), Tavily (`TAVILY_API_KEY`), Supabase (`SUPABASE_URL`, `SUPABASE_KEY`).
 
-### 1. Clone and Configure Environment
+### 1. Configure Environment & Supabase
 ```bash
 git clone https://github.com/WaniyaKhan211/agentic-AI-education-automation.git
 cd agentic-AI-education-automation
 cp .env.example .env
 ```
-Edit `.env` and add your API keys. **Never commit `.env` to GitHub.**
+Fill in `.env` with your keys (**never commit `.env` to GitHub**).  
+Then open your Supabase Dashboard → **SQL Editor** and run `backend/memory/schema.sql`.
 
-### 2. Backend Setup
-```bash
+### 2. Backend Setup & Run
+```powershell
 python -m venv .venv
-# Windows PowerShell:
 .venv\Scripts\Activate.ps1
 pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload
 ```
+API docs will be available at `http://127.0.0.1:8000/docs`.
 
-### 3. Document / Dataset Preparation
-See [sample_data/README.md](sample_data/README.md) for preparing PDF/text lecture notes.
+### 3. Frontend Setup & Run
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` in your browser.
 
-### 4. Running the Application
-*(Execution commands for FastAPI and React will be added as the backend and frontend modules are implemented.)*
+### 4. Run Automated Tests (Task C4)
+```powershell
+.venv\Scripts\python.exe -m pytest -v tests/test_agent_tasks.py
+```
 
 ---
 
-## MLOps Practices
-- **Reproducibility:** Pinned dependencies in `backend/requirements.txt` and environment separation via `.env`.
-- **Versioning:** Agent config, LLM, embedding, and framework versions tracked in `backend/config.py`.
-- **Logging & Error Handling:** Structured logging for startup, requests, tool calls, retrievals, and bounded retries/step limits.
+## MLOps Practices (Tasks 5, 6 & 7)
+- **Reproducibility:** Pinned dependencies in `backend/requirements.txt` & `frontend/package-lock.json`; environment isolated in `.env`.
+- **Version Management:** `app_version=0.1.0`, `agent_config_version=v1.0`, `gemini_model=gemini-3.5-flash-lite`, `embedding_model=gemini-embedding-001` tracked in `backend/config.py` and exposed at `GET /health`.
+- **Logging & Error Handling:** `logs/app.log` records startup versions, requests, document ingestion, agent traces, and exceptions without exposing secrets.
