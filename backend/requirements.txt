@@ -1,24 +1,31 @@
-# Core Agentic Framework & LLM
-langgraph>=0.2.60
-langchain>=0.3.14
-langchain-core>=0.3.29
-langchain-google-genai>=2.0.8
-google-genai>=1.0.0
+# Pinned to the exact versions the project was developed and tested with
+# (Python 3.14.4, Windows 11). Reproduce with: pip install -r backend/requirements.txt
 
-# Tools (Web Search, PDF Processing, Calendar Export)
-tavily-python>=0.5.0
-pypdf>=5.1.0
-ics>=0.7.2
+# Core agentic framework & LLM
+langgraph==1.3.5
+langchain==1.7.0
+langchain-core==1.9.5
+langchain-google-genai==4.6.0
+google-genai==3.12.0
 
-# Memory & Vector Database
-supabase>=2.11.0
+# Tools (web search, PDF reading, plan PDF export)
+tavily-python==0.8.5
+pypdf==7.4.1
+fpdf2==2.9.0
 
-# Backend API & Validation
-fastapi>=0.115.6
-uvicorn[standard]>=0.34.0
-pydantic>=2.10.4
-python-multipart>=0.0.20
+# Memory & vector database
+supabase==2.34.3
 
-# Configuration & Testing
-python-dotenv>=1.0.1
-pytest>=8.3.4
+# Backend API & validation
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+python-multipart==0.0.37
+httpx==0.28.1
+
+# MLOps: experiment / run tracking
+mlflow==3.19.0
+
+# Configuration & testing
+python-dotenv==1.2.4
+pytest==9.2.0

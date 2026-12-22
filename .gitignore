@@ -21,6 +21,8 @@ build/
 logs/
 *.log
 mlruns/
+mlflow.db
+mlartifacts/
 
 # Node / React Frontend
 frontend/node_modules/

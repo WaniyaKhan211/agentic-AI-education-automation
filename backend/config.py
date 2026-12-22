@@ -12,8 +12,8 @@ class AppConfig:
     """Application, LLM, agent, and database configuration."""
 
     # Version tracking (Assignment 2 - Task 5 & Task 6)
-    app_version: str = "0.1.0"
-    agent_config_version: str = "v1.0"
+    app_version: str = "0.3.0"
+    agent_config_version: str = "v1.2"  # see docs/agent_config_changelog.md
     python_version_required: str = ">=3.11"
 
     # LLM settings
@@ -31,6 +31,14 @@ class AppConfig:
     # Orchestration & error handling limits
     max_agent_steps: int = int(os.getenv("MAX_AGENT_STEPS", "12"))
     max_tool_retries: int = int(os.getenv("MAX_TOOL_RETRIES", "2"))
+
+    # MLflow experiment tracking (run logging: agent calls, errors, time)
+    mlflow_enabled: bool = os.getenv("MLFLOW_ENABLED", "true").lower() == "true"
+    mlflow_tracking_uri: str = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
+    mlflow_experiment: str = os.getenv("MLFLOW_EXPERIMENT", "edu-agent-workflows")
+
+    # Allowed frontend origins (comma-separated)
+    cors_origins: str = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
 
     # Runtime & logging
     app_env: str = os.getenv("APP_ENV", "development")
